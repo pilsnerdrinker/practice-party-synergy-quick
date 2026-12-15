@@ -125,6 +125,11 @@
   .footnote{font-size:12px;color:var(--muted);line-height:1.7}
   footer{max-width:980px;margin:0 auto;padding:0 16px 24px;font-size:11px;color:#7d88aa;text-align:center}
   .controls .ctl select{min-width:86px}
+  .settingsHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .settingsCard.closed .settingsHead{margin:0}
+  .settingsTitle{font-weight:800;font-size:14px}
+  .settingsSummary{font-size:12.5px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .settingsBody{margin-top:10px}
   .ctlGroup{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 </style>
 </head>
@@ -140,7 +145,13 @@
 </header>
 
 <main>
-  <section class="card">
+  <section class="card settingsCard" id="settingsCard">
+    <div class="settingsHead">
+      <span class="settingsTitle">設定</span>
+      <span class="settingsSummary hidden" id="settingsSummary"></span>
+      <button class="ghost smallBtn" id="settingsToggle" type="button" aria-expanded="true">閉じる</button>
+    </div>
+    <div class="settingsBody" id="settingsBody">
     <div class="controls">
       <span class="ctl"><span class="lbl">方式</span>
         <select id="strategySelect" class="strategySelect" aria-label="方式">
@@ -157,6 +168,13 @@
       <label class="checkChip" title="オン：ノックバックのあと次の問題へ自動で進む／オフ：止まる"><input type="checkbox" id="continuous" checked> 連続モード</label>
       <label class="checkChip" title="フィールドを回してCを上に表示します"><input type="checkbox" id="flipC" checked> Cを上にする</label>
       <label class="checkChip" title="オン：ミドル／ファーの記号をフィールド中央にも出す"><input type="checkbox" id="fieldGlitch" checked> デバフをフィールドにも出す</label>
+      <span class="ctl"><span class="lbl">モード</span>
+        <select id="modeSelect" aria-label="モード">
+          <option value="full" selected>通し</option>
+          <option value="ps">散開のみ</option>
+          <option value="kb">KBのみ</option>
+        </select>
+      </span>
     </div>
     <div class="ctlGroup">
       <span class="ctl"><span class="lbl">表示時間</span>
@@ -213,6 +231,7 @@
           </select>
         </span>
       </div>
+    </div>
     </div>
   </section>
 
@@ -489,8 +508,11 @@ function psOverlay(p) {
  * 状態
  * ============================================================ */
 const STEP_NAMES = ['プレステ散開', 'ノックバック'];
+const MODE_LABEL = { full: '通し', ps: '散開のみ', kb: 'KBのみ' };
+/* モードで使う段階（通し：散開→KB、散開のみ：散開、KBのみ：KB） */
+const modeSteps = () => state.mode === 'ps' ? [0] : state.mode === 'kb' ? [1] : [0, 1];
 const state = {
-  me: 'MT', flipC: true, fieldGlitch: true, showSec: 2, psLimit: 2, kbLimit: 2, eyeRandom: false, kbRandom: false, continuous: true,
+  me: 'MT', mode: 'full', flipC: true, fieldGlitch: true, showSec: 2, psLimit: 2, kbLimit: 2, eyeRandom: false, kbRandom: false, continuous: true,
   history: [], histIdx: -1, prob: null,
   step: 0, startStep: 0, phase: 'idle', results: [], log: [],
   click: null, startedAt: 0, raf: 0, autoTimer: 0, paused: false, pausedAt: 0,
@@ -535,7 +557,8 @@ function renderScore() {
   document.getElementById('scoreMini').innerHTML = `正解 <b>${state.correct}</b> / ${state.total}<br>正答率 ${acc}<br>連続 ${state.streak}`;
 }
 function renderPips() {
-  document.getElementById('pips').innerHTML = STEP_NAMES.map((n, i) => {
+  document.getElementById('pips').innerHTML = modeSteps().map(i => {
+    const n = STEP_NAMES[i];
     const r = state.results[i];
     const cls = r === true ? 'ok' : r === false ? 'ng' : (state.prob && i === state.step && ['asking', 'answered'].includes(state.phase) ? 'now' : '');
     return `<button type="button" class="pip ${cls}" data-step="${i}" title="${n}から始める">${['散開', 'KB'][i]}</button>`;
@@ -678,7 +701,9 @@ function explain(step) {
   const { groups: fg, swap } = finalGroups(p);
   const g0 = groups(p);
   const [a, b] = p.stacks;
-  let h = `頭割りは <b>${a}</b>（${g0[a] === 'L' ? '左' : '右'}${MARK_LABEL[p.marks[a]]}）と <b>${b}</b>（${g0[b] === 'L' ? '左' : '右'}${MARK_LABEL[p.marks[b]]}）。`;
+  // KBのみのときは散開を答えていないので、散開のグループから書く
+  let h = state.mode === 'kb' ? `あなたは<b>${MARK_LABEL[p.marks[me]]}</b>・<b>${p.glitch === 'mid' ? 'ミドル' : 'ファー'}</b>で、散開は${g0[me] === 'L' ? '左' : '右'}グループ。<br>` : '';
+  h += `頭割りは <b>${a}</b>（${g0[a] === 'L' ? '左' : '右'}${MARK_LABEL[p.marks[a]]}）と <b>${b}</b>（${g0[b] === 'L' ? '左' : '右'}${MARK_LABEL[p.marks[b]]}）。`;
   h += swap ? `<br>東西の同じ側なので、目から遠い<b>${swap.far}</b>と、同じマークの<b>${swap.partner}</b>が東西を入れ替わる。` : '<br>東西に分かれているので交代なし。';
   if (swap && (swap.far === me || swap.partner === me)) h += `<br><span class="em">あなたは交代する側！</span>`;
   const t = kbTarget(p, fg[me]);
@@ -694,8 +719,9 @@ function setMe(role) {
   document.getElementById('roleSelect').value = role;
   if (['asking', 'countdown', 'show'].includes(state.phase)) resetToIdle();
   renderAll();
+  renderSettingsSummary();
 }
-const IDLE_TEXT = 'スタートを押すと、プレステとミドル／ファーが表示時間のあいだだけ出ます。そのあと、目を見てプレステ散開 → ノックバックの位置をクリックしてください。';
+const IDLE_TEXT = 'スタートを押すと、プレステとミドル／ファーが表示時間のあいだだけ出ます。そのあと、モードに合わせて、目を見てプレステ散開・ノックバックの位置をクリックしてください。';
 function resetToIdle() {
   hideFlash();
   cancelAnimationFrame(state.raf);
@@ -716,7 +742,7 @@ function renderMeta() {
   document.getElementById('metaText').textContent = t;
   document.getElementById('setLabel').textContent = ph === 'show' ? '覚える！' : (ph === 'asking' || ph === 'answered') ? STEP_NAMES[state.step] : '';
 }
-function start(mode = 'new', keepHtml = '', startStep = 0) {
+function start(mode = 'new', keepHtml = '', startStep = modeSteps()[0]) {
   hideFlash();
   clearTimeout(state.autoTimer);
   cancelAnimationFrame(state.raf);
@@ -887,7 +913,7 @@ function next() {
   if (state.phase === 'countdown') { showMarks(); return; }
   if (state.phase === 'show') { goStep(state.startStep); return; }
   if (state.phase !== 'answered') return;
-  if (state.step === 1) { finishProblem(); return; }
+  if (state.step === 1 || state.mode === 'ps') { finishProblem(); return; }
   state.step += 1;
   ask();
 }
@@ -922,6 +948,31 @@ document.getElementById('flipC').addEventListener('change', e => {
   state.history.forEach(p => { if (p.eyeFixed) p.eyeA = topDir(); if (p.kbFixed) p.newN = topDir(); });
   drawArena();
 });
+document.getElementById('modeSelect').addEventListener('change', e => {
+  state.mode = e.target.value;
+  if (['asking', 'answered', 'countdown', 'show', 'finished'].includes(state.phase)) resetToIdle();
+  renderAll(); renderSettingsSummary();
+});
+/* 設定の開閉（初期設定は開いたまま）。閉じたときは今の設定を1行で出す */
+function renderSettingsSummary() {
+  const sel = id => document.getElementById(id);
+  const txt = [strat().name, state.me, MODE_LABEL[state.mode],
+    `表示${state.showSec}秒`, `散開${state.psLimit ? state.psLimit + '秒' : 'なし'}`, `KB${state.kbLimit ? state.kbLimit + '秒' : 'なし'}`,
+    state.flipC ? 'C上' : 'A上'].join('・');
+  sel('settingsSummary').textContent = txt;
+}
+document.getElementById('settingsToggle').addEventListener('click', e => {
+  const body = document.getElementById('settingsBody');
+  const closed = !body.classList.contains('hidden');
+  body.classList.toggle('hidden', closed);
+  document.getElementById('settingsCard').classList.toggle('closed', closed);
+  document.getElementById('settingsSummary').classList.toggle('hidden', !closed);
+  e.currentTarget.textContent = closed ? '開く' : '閉じる';
+  e.currentTarget.setAttribute('aria-expanded', String(!closed));
+  renderSettingsSummary();
+  updateStickyTop();
+});
+document.getElementById('settingsCard').addEventListener('change', renderSettingsSummary);
 document.getElementById('fieldGlitch').addEventListener('change', e => { state.fieldGlitch = e.target.checked; drawArena(); });
 document.getElementById('continuous').addEventListener('change', e => { state.continuous = e.target.checked; });
 
