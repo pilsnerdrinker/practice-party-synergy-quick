@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2 連携プログラム 瞬間判断練習｜絶オメガ</title>
+<meta name="description" content="絶オメガ P2 連携プログラムの、プレステとミドル／ファーを見てからプレステ散開・ノックバックを短い時間で判断する練習ページです。個人制作・非公式。">
+<style>
+  :root{
+    --bg:#0c1020; --panel:#151a2e; --text:#f5f7ff; --muted:#aeb8d7;
+    --ok:#5be37d; --ng:#ff6969; --warn:#ffd166; --line:#344061; --me:#56d7ff;
+    --circle:#ff5a6e; --cross:#5aa9ff; --tri:#5be37d; --square:#d58cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,#090d18,#12182b);color:var(--text);min-height:100vh}
+  header{padding:16px 20px;border-bottom:1px solid var(--line);background:rgba(12,16,32,.92);position:sticky;top:0;z-index:5}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;line-height:1.5}
+  .headerLinks{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 0}
+  .minorLink{display:inline-flex;align-items:center;color:var(--muted);padding:2px;font-size:12px;text-decoration:none}
+  .minorLink:hover{color:#dbe4ff;text-decoration:underline}
+  main{max-width:980px;margin:0 auto;padding:16px;display:grid;gap:14px}
+  .card{background:rgba(21,26,46,.96);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 10px 24px rgba(0,0,0,.22)}
+  .controls{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+  .ctl{display:inline-flex;align-items:center;gap:6px}
+  label,.lbl{font-size:13px;color:var(--muted)}
+  select,button{border-radius:10px;border:1px solid #445174;background:#0f1426;color:var(--text);padding:9px 10px;font-size:14px;font-family:inherit}
+  button{cursor:pointer;background:#253053;font-weight:700}
+  button:hover{filter:brightness(1.12)}
+  button:disabled{cursor:default;filter:none}
+  .primary{background:#3457d5;border-color:#5572e8}
+  .ghost{background:#141a30}
+  .strategySelect{font-weight:800;border-color:#8fb1ff;box-shadow:0 0 0 3px rgba(111,149,255,.14)}
+  .checkChip{display:inline-flex;align-items:center;gap:6px;background:#11172b;border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:13px;color:var(--muted);cursor:pointer}
+  .customBox{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:grid;gap:8px}
+  .customRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px;font-weight:800}
+  .customRow .hi{color:#ff9b9b}.customRow .lo{color:#8fb8ff}
+  .prioChips{display:inline-flex;flex-wrap:wrap;gap:5px}
+  .prioChip{padding:6px 10px;border-radius:999px;font-weight:900;font-size:13px;border:1px solid transparent;background:#253053;min-width:44px}
+  .prioChip.tank{background:rgba(90,140,255,.25);border-color:rgba(120,160,255,.45)}
+  .prioChip.healer{background:rgba(80,200,120,.22);border-color:rgba(100,220,140,.45)}
+  .prioChip.dps{background:rgba(255,95,95,.22);border-color:rgba(255,120,120,.45)}
+  .prioChip.picked{outline:3px solid var(--warn);outline-offset:1px}
+  .customFoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  .smallBtn{padding:6px 10px;font-size:12px}
+
+  .playArea{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:start}
+  @media(max-width:520px){.playArea{grid-template-columns:86px minmax(0,1fr);gap:8px} main{padding:10px} .card{padding:10px}}
+  .partyCol{position:sticky;top:var(--stickyTop,12px);align-self:start;z-index:2}
+  .partyList{display:grid;gap:5px;background:rgba(7,10,20,.55);border:1px solid rgba(185,197,255,.28);border-radius:12px;padding:6px;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+  .partyHead{font-size:11px;color:var(--muted);font-weight:800;text-align:center;padding:2px 0 1px}
+  .partyRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;border-radius:10px;padding:4px 5px;cursor:pointer;user-select:none;border:1px solid transparent;background:rgba(255,255,255,.03);min-height:40px}
+  .partyRow:hover{background:rgba(255,255,255,.07)}
+  .partyRow.meSelected{outline:3px solid var(--me);background:rgba(86,215,255,.10);box-shadow:0 0 0 2px rgba(86,215,255,.20) inset,0 0 16px rgba(86,215,255,.22)}
+  .partyRole{font-weight:900;font-size:13px;letter-spacing:.02em;line-height:1.1;display:flex;flex-direction:column;gap:2px}
+  .roleName{display:inline-block;width:max-content;padding:1px 8px;border-radius:999px}
+  .roleName.tank{background:rgba(90,140,255,.22);box-shadow:inset 0 0 0 1px rgba(120,160,255,.35)}
+  .roleName.healer{background:rgba(80,200,120,.2);box-shadow:inset 0 0 0 1px rgba(100,220,140,.35)}
+  .roleName.dps{background:rgba(255,95,95,.2);box-shadow:inset 0 0 0 1px rgba(255,120,120,.35)}
+  .partyTag{font-size:10px;font-weight:900;border-radius:6px;padding:1px 4px;width:max-content;visibility:hidden}
+  .partyTag.show{visibility:visible}
+  .partyTag.stack{background:rgba(255,209,102,.2);color:#ffeab8;border:1px solid rgba(255,209,102,.85)}
+  .partyTag.ans{background:rgba(255,255,255,.06);color:#c9d1ea;border:1px solid rgba(255,255,255,.2)}
+  .debuffs{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .chipDivider{color:var(--muted);font-weight:900;padding:0 4px}
+  .glitchChip{display:inline-flex;align-items:center;gap:2px;font-size:0;font-weight:900;color:#e6eaf5;white-space:nowrap;line-height:1}
+  .glitchChip svg{width:32px;height:37px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+  .psIcon{width:32px;height:32px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+  @media(max-width:520px){.psIcon{width:26px;height:26px}.partyRole{font-size:12px}.partyRow{padding:3px 4px}}
+  .partyCheck{margin-top:8px;width:100%;justify-content:center;border-radius:10px;padding:6px 4px;font-size:12px}
+  .scoreMini{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.6;background:#0e1428;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+  .scoreMini b{color:var(--text);font-size:14px}
+  .glitchBadge{margin-top:8px;text-align:center;font-size:12px;font-weight:900;border-radius:10px;padding:6px 4px;border:1px solid var(--line);background:#0e1428;color:var(--muted)}
+  .glitchBadge.mid{color:#ffe3cf;border-color:#ff9b54;background:rgba(255,155,84,.14)}
+  .glitchBadge.remote{color:#dcd2ff;border-color:#a78bfa;background:rgba(167,139,250,.14)}
+
+  .arenaCol{display:grid;gap:8px;min-width:0}
+  .practiceMeta{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#cbd7ff;font-size:13px}
+  .pips{display:flex;gap:5px}
+  .pip{cursor:pointer;font-family:inherit;height:26px;padding:0 8px;border-radius:8px;border:1px solid #445174;background:#0f1426;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#9fb0d0}
+  .pip.now{border-color:#8aa4ff;color:#fff;box-shadow:0 0 0 2px rgba(111,149,255,.25)}
+  .pip.ok{background:rgba(91,227,125,.2);border-color:var(--ok);color:#dfffe7}
+  .pip.ng{background:rgba(255,105,105,.2);border-color:var(--ng);color:#ffe0e0}
+  .practiceBar{height:12px;border-radius:999px;background:#18203a;overflow:hidden;border:1px solid #33426a}
+  .practiceFill{height:100%;background:linear-gradient(90deg,#6bdcff,#77f2a3);width:100%;transform-origin:left}
+  .arenaWrap{position:relative;aspect-ratio:1/1;width:100%}
+  .arenaWrap svg{width:100%;height:100%;display:block;border-radius:14px;background:#080b14;touch-action:manipulation}
+  .arenaWrap svg.clickable{cursor:crosshair}
+  /* Cを上にする：フィールドを180°回し、文字とマークは正立のまま */
+  .arenaWrap svg.flipC{transform:rotate(180deg)}
+  .arenaWrap svg.flipC text,.arenaWrap svg.flipC .upright{transform-box:fill-box;transform-origin:center;transform:rotate(180deg)}
+  .centerOverlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:4}
+  .centerBox{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .startBtn{pointer-events:auto;min-width:160px;min-height:54px;border-radius:999px;border:2px solid #8aa4ff;background:rgba(7,10,20,.88);box-shadow:0 0 0 3px rgba(111,149,255,.16),0 0 18px rgba(107,220,255,.20);font-size:18px}
+  .finishBtns{display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+  .finishBtns .startBtn{min-width:220px}
+  .finishBtns .brightBtn{background:linear-gradient(180deg,#5b8cff,#3457d5);border-color:#b8ccff;color:#fff;box-shadow:0 0 0 3px rgba(111,149,255,.25),0 0 22px rgba(107,220,255,.45)}
+  .countdown{font-size:76px;font-weight:900;color:#fff;text-shadow:0 0 18px rgba(107,220,255,.55),0 0 32px rgba(107,220,255,.28)}
+  .hidden{display:none !important}
+  .setLabel{position:absolute;top:10px;right:14px;z-index:3;font-size:clamp(20px,4.6vw,34px);font-weight:900;color:#fff;letter-spacing:.02em;text-shadow:0 0 14px rgba(107,220,255,.45),0 2px 0 rgba(0,0,0,.6);pointer-events:none}
+  .flash{position:absolute;left:10px;top:10px;display:flex;z-index:5;pointer-events:none;opacity:0;transition:opacity .12s}
+  .flash.show{opacity:1}
+  .flash span{font-size:clamp(16px,3.6vw,26px);font-weight:900;padding:4px 12px;border-radius:12px;background:rgba(7,10,20,.82);border:3px solid currentColor;text-shadow:0 0 16px currentColor}
+  .flash.ok span{color:var(--ok)}
+  .flash.ng span{color:var(--ng)}
+  .pausedBadge{position:absolute;left:14px;bottom:12px;z-index:3;font-size:15px;font-weight:900;color:var(--warn);background:rgba(7,10,20,.85);border:1px solid var(--warn);border-radius:10px;padding:4px 10px;pointer-events:none}
+  .question{font-size:16px;font-weight:800;text-align:center;min-height:1.5em}
+  .feedback{font-size:13.5px;line-height:1.75;background:#0e1428;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:64px}
+  .feedback .ok{color:var(--ok);font-weight:900}
+  .feedback .ng{color:var(--ng);font-weight:900}
+  .feedback .em{color:var(--warn);font-weight:800}
+  .feedback .result{font-size:24px;font-weight:900;color:#fff}
+  .navRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  @media(max-width:620px){.navRow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .navRow button{min-height:40px}
+  .navRow button:disabled{opacity:.45}
+  #pauseBtn.paused{background:#3457d5;border-color:#5572e8}
+  .keys{font-size:11.5px;color:var(--muted);text-align:center}
+  details.rule summary{cursor:pointer;font-weight:800;font-size:14px}
+  .priority{margin:10px 0 2px;padding:8px 10px;border-radius:10px;background:#0e1428;border:1px solid var(--line);font-size:13.5px;font-weight:800;line-height:1.6;text-align:center}
+  .priority .hi{color:#ff9b9b}.priority .lo{color:#8fb8ff}
+  .ruleGrid{width:100%;border-collapse:separate;border-spacing:4px;margin-top:8px;font-size:13px;text-align:center}
+  .ruleGrid th{color:var(--muted);font-weight:800}
+  .ruleGrid td{border-radius:8px;padding:6px 4px;font-weight:800;background:rgba(255,255,255,.04)}
+  .footnote{font-size:12px;color:var(--muted);line-height:1.7}
+  footer{max-width:980px;margin:0 auto;padding:0 16px 24px;font-size:11px;color:#7d88aa;text-align:center}
+  .controls .ctl select{min-width:86px}
+  .ctlGroup{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <h1>P2 連携プログラム 瞬間判断練習</h1>
+  <div class="sub">絶オメガ検証戦 / プレステとミドル・ファーを見て、プレステ散開 → ノックバックを短い時間で判断する練習用ページです。</div>
+  <div class="headerLinks">
+    <a class="minorLink" href="https://pilsnerdrinker.github.io/raidshelf/" target="_blank" rel="noopener noreferrer">他の練習ページ：raidshelf</a>
+    <a class="minorLink" href="https://pilsnerdrinker.github.io/practice-party-synergy/" target="_blank" rel="noopener noreferrer">男女の安置から通しで練習</a>
+    <a class="minorLink" href="https://github.com/pilsnerdrinker/practice-party-synergy-quick#readme" target="_blank" rel="noopener noreferrer">使い方（README）</a>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="controls">
+      <span class="ctl"><span class="lbl">方式</span>
+        <select id="strategySelect" class="strategySelect" aria-label="方式">
+          <option value="ririido">りりど式</option>
+          <option value="nuke1">ぬけまる式1</option>
+          <option value="nuke2">ぬけまる式2</option>
+          <option value="line" selected>横整列</option>
+          <option value="custom">カスタム</option>
+        </select>
+      </span>
+      <span class="ctl"><span class="lbl">自分ロール</span>
+        <select id="roleSelect" aria-label="自分ロール"></select>
+      </span>
+      <label class="checkChip" title="オン：ノックバックのあと次の問題へ自動で進む／オフ：止まる"><input type="checkbox" id="continuous" checked> 連続モード</label>
+      <label class="checkChip" title="フィールドを回してCを上に表示します"><input type="checkbox" id="flipC" checked> Cを上にする</label>
+      <label class="checkChip" title="オン：ミドル／ファーの記号をフィールド中央にも出す"><input type="checkbox" id="fieldGlitch" checked> デバフをフィールドにも出す</label>
+    </div>
+    <div class="ctlGroup">
+      <span class="ctl"><span class="lbl">表示時間</span>
+        <select id="showSelect" aria-label="プレステとデバフの表示時間">
+          <option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2" selected>2秒</option>
+          <option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option>
+        </select>
+      </span>
+      <span class="ctl"><span class="lbl">散開の制限時間</span>
+        <select id="psLimitSelect" aria-label="散開の制限時間">
+          <option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2" selected>2秒</option>
+          <option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="0">なし</option>
+        </select>
+      </span>
+      <span class="ctl"><span class="lbl">KBの制限時間</span>
+        <select id="kbLimitSelect" aria-label="ノックバックの制限時間">
+          <option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2" selected>2秒</option>
+          <option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="0">なし</option>
+        </select>
+      </span>
+    </div>
+    <div class="ctlGroup">
+      <span class="ctl"><span class="lbl">目の位置</span>
+        <select id="eyeSelect" aria-label="目の位置">
+          <option value="top" selected>上に固定</option>
+          <option value="random">8方向ランダム</option>
+        </select>
+      </span>
+      <span class="ctl"><span class="lbl">KBの北（男3体側）</span>
+        <select id="kbNorthSelect" aria-label="ノックバックの北">
+          <option value="top" selected>上に固定</option>
+          <option value="random">8方向ランダム</option>
+        </select>
+      </span>
+    </div>
+    <div class="customBox hidden" id="customBox">
+      <div class="customRow">
+        <span class="lbl">形</span>
+        <select id="customType" aria-label="カスタムの形">
+          <option value="cols">左組・右組（2列）</option>
+          <option value="line">横一列</option>
+        </select>
+      </div>
+      <div class="customRow" id="customChipsRow"></div>
+      <div class="customFoot">
+        <span class="lbl" id="customHint">2つタップすると入れ替わります</span>
+        <span class="ctl"><span class="lbl">ひな形</span>
+          <select id="customBase" aria-label="ひな形">
+            <option value="">選ぶ</option>
+            <option value="ririido">りりど式</option>
+            <option value="nuke1">ぬけまる式1</option>
+            <option value="nuke2">ぬけまる式2</option>
+            <option value="line">横整列</option>
+          </select>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="playArea">
+      <div class="partyCol">
+        <div class="partyList" id="partyList"></div>
+        <div class="scoreMini" id="scoreMini"></div>
+      </div>
+      <div class="arenaCol">
+        <div class="practiceMeta">
+          <div class="pips" id="pips"></div>
+          <div id="metaText">未開始</div>
+        </div>
+        <div class="practiceBar"><div class="practiceFill" id="timerFill"></div></div>
+        <div class="arenaWrap">
+          <svg id="arena" viewBox="0 0 600 600" aria-label="arena"></svg>
+          <div class="setLabel" id="setLabel"></div>
+          <div class="pausedBadge hidden" id="pausedBadge">一時停止中</div>
+          <div class="flash" id="flash"><span></span></div>
+          <div class="centerOverlay" id="overlay">
+            <div class="centerBox">
+              <div class="countdown hidden" id="countdown">3</div>
+              <button class="startBtn" id="startBtn" type="button">スタート</button>
+              <div class="finishBtns hidden" id="finishBtns">
+                <button class="startBtn" id="retryBtn" type="button">同じ問題をもう一回</button>
+                <button class="startBtn brightBtn" id="nextProblemBtn" type="button">次の問題</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="navRow">
+          <button class="ghost" id="pauseBtn" type="button" disabled>一時停止</button>
+          <button class="ghost" id="restartBtn" type="button" disabled>同じ問題を最初から</button>
+          <button class="ghost" id="prevBtn" type="button" disabled>前の問題</button>
+          <button class="primary" id="nextBtn" type="button" disabled>次へ</button>
+          <button class="ghost" id="newBtn" type="button">新しい問題</button>
+        </div>
+        <div class="question" id="question"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="keys">マップ上の立ち位置をクリックして回答（Enter：次へ／スタート）</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <details class="rule" open>
+      <summary>処理のおさらい</summary>
+      <div class="priority" id="prioText"></div>
+      <div class="footnote">
+        ① <b>表示</b>：プレステ（頭上）とミドル／ファー（パーティリスト）が「表示時間」のあいだだけ出る。ここで自分のマークと相方、グリッチを覚える。<br>
+        ② <b>プレステ散開</b>：目が出たら、目を北として左右のグループに分かれる。<br>
+        　<b>2列の方式</b>（りりど式・ぬけまる式）：同じ組に同じマークが2人いたら、<b>下にいる人どうし</b>が反対の組と入れ替わる。左組が<b>目から見て左</b>のグループ。<br>
+        　<b>横整列</b>：Cを北として左から並び、同じマークの2人は、列で左にいる人が目から見て左のグループ。<br>
+        　<b>ミドル</b>は両側とも上から <b>〇 × △ □</b> の縦一列。<b>ファー</b>は外周の円に沿ってマーカー3個分の範囲に等間隔で、左は上から〇×△□、<b>右は上下逆の□△×〇</b>。<br>
+        ③ <b>ノックバック</b>：散開中に2人へ頭割りが付く。東西の同じ側に2人付いたら、目から遠い人と、その人と同じプレステマークの人が東西を入れ替わる。<br>
+        　<b>男が3体並んでいる側を北</b>として、左グループは<b>西</b>、右グループは<b>南（ミドル）／東（ファー）</b>へ飛ぶ。<br>
+        ・範囲の大きさや分身の立ち位置は、判断の練習用に簡略化しています。実際の見た目とは少し違います。
+      </div>
+    </details>
+  </section>
+</main>
+<footer>個人制作・非公式のファンメイド練習ページです。FINAL FANTASY XIV © SQUARE ENIX</footer>
+
+<script>
+/* ============================================================
+ * 既存の連携プログラム練習（practice-party-synergy）から流用
+ * ============================================================ */
+const ROLES = ['MT', 'ST', 'H1', 'H2', 'D1', 'D2', 'D3', 'D4'];
+const MARKS = ['circle', 'cross', 'tri', 'square'];               // 目から見て上から 〇×△□
+const MARK_LABEL = { circle: '〇', cross: '×', tri: '△', square: '□' };
+const MARK_COLOR = { circle: '#ff5a6e', cross: '#5aa9ff', tri: '#5be37d', square: '#d58cff' };
+const C = 300, Y = 13.6;                                           // 中心とヤルム→px（半径20y＝272px）
+const R_ARENA = 20;
+/* 方式。cols：左組・右組（上→下）、line：Cを北として左→右 */
+const STRATS = {
+  ririido: { name: 'りりど式', type: 'cols', L: ['H1', 'MT', 'D1', 'D3'], R: ['H2', 'ST', 'D2', 'D4'] },
+  nuke1:   { name: 'ぬけまる式1', type: 'cols', L: ['D4', 'H2', 'H1', 'ST'], R: ['D3', 'D2', 'D1', 'MT'] },
+  nuke2:   { name: 'ぬけまる式2', type: 'cols', L: ['D4', 'H2', 'H1', 'ST'], R: ['D3', 'D2', 'D1', 'MT'] },
+  line:    { name: '横整列', type: 'line', order: ['H1', 'MT', 'ST', 'D1', 'D2', 'D3', 'D4', 'H2'] }
+};
+const toFlat = st => st.type === 'cols' ? [...st.L, ...st.R] : st.order.slice();
+const STORE_KEY = 'raidshelf.top-p2.custom';
+let custom = (() => {
+  try {
+    const v = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (v && Array.isArray(v.order) && v.order.length === 8 && ROLES.every(r => v.order.includes(r)) && ['cols', 'line'].includes(v.type)) return v;
+  } catch (e) {}
+  return { type: 'cols', order: toFlat(STRATS.ririido) };
+})();
+let strategy = 'line';
+function strat() {
+  if (strategy !== 'custom') return STRATS[strategy];
+  return custom.type === 'cols'
+    ? { name: 'カスタム', type: 'cols', L: custom.order.slice(0, 4), R: custom.order.slice(4) }
+    : { name: 'カスタム', type: 'line', order: custom.order.slice() };
+}
+const roleClass = r => (r === 'MT' || r === 'ST') ? 'tank' : r[0] === 'H' ? 'healer' : 'dps';
+
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const rad = d => d * Math.PI / 180;
+const polar = (deg, r) => [C + r * Y * Math.cos(rad(deg)), C + r * Y * Math.sin(rad(deg))];
+/* 北の向き northDeg を基準にした座標系（x：東が＋、y：北が＋、単位ヤルム）→ SVG */
+function frame(northDeg, x, y) {
+  const f = [Math.cos(rad(northDeg)), Math.sin(rad(northDeg))];
+  const r = [-f[1], f[0]];
+  return [C + (x * r[0] + y * f[0]) * Y, C + (x * r[1] + y * f[1]) * Y];
+}
+function unframe(northDeg, px, py) {
+  const f = [Math.cos(rad(northDeg)), Math.sin(rad(northDeg))];
+  const r = [-f[1], f[0]];
+  const dx = (px - C) / Y, dy = (py - C) / Y;
+  return [dx * r[0] + dy * r[1], dx * f[0] + dy * f[1]];
+}
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+/* ② プレステ：左右のグループを決める */
+function groupInfo(p) {
+  const st = strat();
+  const g = {};
+  if (st.type === 'line') {
+    const seen = {};
+    st.order.forEach(r => { const mk = p.marks[r]; g[r] = seen[mk] ? 'R' : 'L'; seen[mk] = true; });
+    return { g, swaps: [] };
+  }
+  st.L.forEach(r => g[r] = 'L'); st.R.forEach(r => g[r] = 'R');
+  // 同じ組に同じマークが2人いたら、下にいる人を反対の組の「下にいる人」と入れ替える
+  const lowerDups = col => col.filter((r, i) => col.slice(0, i).some(o => p.marks[o] === p.marks[r]));
+  const dl = lowerDups(st.L), dr = lowerDups(st.R);
+  const swaps = dl.map((r, i) => [r, dr[i]]);
+  swaps.forEach(([a, b]) => { g[a] = 'R'; g[b] = 'L'; });
+  return { g, swaps };
+}
+const groups = p => groupInfo(p).g;
+/* 最初の立ち位置（A北の座標・ヤルム）：2列はボスの横、横整列はCを北として左から */
+function prePositions() {
+  const st = strat();
+  const pos = {};
+  if (st.type === 'cols') {
+    const col = [[6, 8.5], [8.5, 3.3], [8.5, -1.9], [6, -7.1]];
+    st.L.forEach((r, i) => pos[r] = [-col[i][0], col[i][1]]);
+    st.R.forEach((r, i) => pos[r] = [col[i][0], col[i][1]]);
+  } else st.order.forEach((r, i) => pos[r] = [11.9 - 3.4 * i, -6]);
+  return pos;
+}
+/* 散開位置（目を北にした座標） */
+function psSlot(glitch, group, mark) {
+  let row = MARKS.indexOf(mark);
+  if (glitch === 'remote' && group === 'R') row = 3 - row;      // ファーの右グループは上下逆（□△×〇）
+  if (glitch === 'mid') {
+    const ys = [12, 4, -4, -12];
+    return [group === 'L' ? -11.5 : 11.5, ys[row]];
+  }
+  // ファー：外周（18y）の円に沿って、マーカー3個分（例：4・D・3）の範囲に等間隔（30°ずつ）
+  const off = [45, 15, -15, -45][row];          // 真西・真東から北寄りが＋
+  const th = rad(group === 'L' ? 270 + off : 90 - off);     // 北から時計回り
+  return [18 * Math.sin(th), 18 * Math.cos(th)];
+}
+function psSlots(p) {
+  const g = groups(p);
+  const out = {};
+  ROLES.forEach(r => out[r] = psSlot(p.glitch, g[r], p.marks[r]));
+  return out;
+}
+
+/* ③ 頭割り交代とノックバック先 */
+function finalGroups(p) {
+  const g = groups(p);
+  const slots = psSlots(p);
+  const [a, b] = p.stacks;
+  const out = { ...g };
+  let swap = null;
+  if (g[a] === g[b]) {
+    const far = slots[a][1] < slots[b][1] ? a : b;          // 目から遠い（下にいる）人
+    const partner = ROLES.find(r => r !== far && p.marks[r] === p.marks[far]);
+    out[far] = g[partner]; out[partner] = g[far];
+    swap = { far, partner };
+  }
+  return { groups: out, swap };
+}
+const KB_DIR = { N: [0, 16], E: [16, 0], S: [0, -16], W: [-16, 0] };
+const KB_LABEL = { N: '北', E: '東', S: '南', W: '西' };
+function kbTarget(p, group) {
+  if (group === 'L') return 'W';
+  return p.glitch === 'mid' ? 'S' : 'E';
+}
+
+function psIconSvg(mk) {
+  if (!mk) return `<svg class="psIcon" viewBox="0 0 40 40" style="opacity:.35"><rect x="3" y="3" width="34" height="34" rx="9" fill="none" stroke="#445174" stroke-width="2" stroke-dasharray="4 4"/></svg>`;
+  const c = MARK_COLOR[mk];
+  let shape = '';
+  if (mk === 'circle') shape = `<circle cx="20" cy="20" r="9.5" fill="none" stroke="${c}" stroke-width="4"/>`;
+  if (mk === 'cross') shape = `<path d="M12 12L28 28M28 12L12 28" stroke="${c}" stroke-width="4.2" stroke-linecap="round"/>`;
+  if (mk === 'tri') shape = `<path d="M20 9.5L30.5 28H9.5Z" fill="none" stroke="${c}" stroke-width="3.8" stroke-linejoin="round"/>`;
+  if (mk === 'square') shape = `<rect x="11" y="11" width="18" height="18" fill="none" stroke="${c}" stroke-width="3.8"/>`;
+  return `<svg class="psIcon" viewBox="0 0 40 40" aria-label="${MARK_LABEL[mk]}"><rect x="3" y="3" width="34" height="34" rx="9" fill="#10152a" stroke="${c}" stroke-opacity=".55" stroke-width="2"/>${shape}</svg>`;
+}
+function psShapeAt(mk, x, y, s = 1) { return `<g class="upright">${psShapeRaw(mk, x, y, s)}</g>`; }
+function psShapeRaw(mk, x, y, s = 1) {
+  const c = MARK_COLOR[mk];
+  if (mk === 'circle') return `<circle cx="${x}" cy="${y}" r="${7 * s}" fill="none" stroke="${c}" stroke-width="3"/>`;
+  if (mk === 'cross') return `<path d="M${x - 6 * s} ${y - 6 * s}L${x + 6 * s} ${y + 6 * s}M${x + 6 * s} ${y - 6 * s}L${x - 6 * s} ${y + 6 * s}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  if (mk === 'tri') return `<path d="M${x} ${y - 7 * s}L${x + 7 * s} ${y + 6 * s}H${x - 7 * s}Z" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`;
+  return `<rect x="${x - 6 * s}" y="${y - 6 * s}" width="${12 * s}" height="${12 * s}" fill="none" stroke="${c}" stroke-width="3"/>`;
+}
+function glitchIconSvg(kind) {
+  const xs = kind === 'mid' ? [14.6, 25.4] : [7.6, 32.4];
+  const k = kind;
+  const people = xs.map(x => `<ellipse cx="${x}" cy="29.5" rx="6.6" ry="10.5" fill="url(#gb-${k})" stroke="#161616" stroke-width="1.3"/><ellipse cx="${x}" cy="13.8" rx="5" ry="4.9" fill="url(#gh-${k})" stroke="#161616" stroke-width="1.3"/>`).join('');
+  const inner = 'M6.2 7.2Q6.2 5.2 8.2 5.2H31.8Q33.8 5.2 33.8 7.2V33L20 40.8L6.2 33Z';
+  return `<svg viewBox="0 0 40 46" aria-hidden="true"><defs>
+    <linearGradient id="gm-${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a9a9a"/><stop offset=".45" stop-color="#5e5e5e"/><stop offset="1" stop-color="#2e2e2e"/></linearGradient>
+    <linearGradient id="gr-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6e6e6"/><stop offset="1" stop-color="#8c8c8c"/></linearGradient>
+    <linearGradient id="gb-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#eef0e2"/><stop offset="1" stop-color="#dfe8b8"/></linearGradient>
+    <radialGradient id="gh-${k}" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9dccc"/></radialGradient>
+    <clipPath id="gc-${k}"><path d="${inner}"/></clipPath></defs>
+    <path d="M3.5 6.5Q3.5 2.5 7.5 2.5H32.5Q36.5 2.5 36.5 6.5V34.5L20 44L3.5 34.5Z" fill="url(#gr-${k})" stroke="#2a2a2a" stroke-width="1.2"/>
+    <path d="${inner}" fill="url(#gm-${k})"/>
+    <g clip-path="url(#gc-${k})">${people}<rect x="19.1" y="4" width="1.8" height="40" fill="#121212"/></g></svg>`;
+}
+
+const WAYMARKS = [['A', -90, '#ff6b6b'], ['B', 0, '#ffd166'], ['C', 90, '#5aa9ff'], ['D', 180, '#c084fc'],
+                  ['1', -45, '#ff6b6b'], ['2', 45, '#ffd166'], ['3', 135, '#5aa9ff'], ['4', -135, '#c084fc']];
+const FD = () => state.flipC ? -1 : 1;   // Cを上にしたとき、文字の上下を保つための符号
+function cloneSvg(kind, weapon, x, y, opts = {}) {
+  const isM = kind === 'M';
+  const fill = isM ? '#2f4fb0' : '#b0398f';
+  const stroke = opts.glow ? '#fff' : (isM ? '#9fb8ff' : '#ffb3e6');
+  const w = { sword: '剣', shield: '盾', legs: '脚', staff: '杖' }[weapon] || '';
+  const r = opts.small ? 17 : 21;
+  return `<g pointer-events="none" ${opts.glow ? 'filter="url(#glow)"' : ''} opacity="${opts.dim ? .55 : 1}">
+    <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${opts.glow ? 4 : 2.5}"/>
+    <text x="${x}" y="${y - 5 * FD()}" dominant-baseline="central" text-anchor="middle" font-size="${opts.small ? 13 : 15}" font-weight="900" fill="#fff">${isM ? 'M' : 'F'}</text>
+    ${w ? `<text x="${x}" y="${y + 9 * FD()}" dominant-baseline="central" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">${w}</text>` : ''}
+  </g>`;
+}
+function eyeSvg(deg) {
+  const [x, y] = polar(deg, 19.6);
+  return `<g pointer-events="none" filter="url(#glow)" transform="rotate(${deg + 90} ${x} ${y})">
+    <ellipse cx="${x}" cy="${y}" rx="34" ry="20" fill="#2b0d14" stroke="#ff5a6e" stroke-width="4"/>
+    <circle cx="${x}" cy="${y}" r="11" fill="#ff5a6e"/><circle cx="${x}" cy="${y}" r="4.5" fill="#fff"/></g>`;
+}
+function poly(northDeg, pts) {
+  return pts.map(([x, y]) => frame(northDeg, x, y).map(v => v.toFixed(1)).join(',')).join(' ');
+}
+/* プレステ散開の8人の位置と頭割り */
+const EYE_LINE_HALF = 7;   // 目からの太い直線範囲（半幅・近似）
+function eyeLineSvg(p) {
+  return `<polygon points="${poly(p.eyeA, [[-EYE_LINE_HALF, 25], [EYE_LINE_HALF, 25], [EYE_LINE_HALF, -25], [-EYE_LINE_HALF, -25]])}" fill="rgba(255,105,105,.2)" stroke="rgba(255,140,140,.7)" stroke-width="2" clip-path="url(#arenaClip)" pointer-events="none"/>`;
+}
+function psOverlay(p) {
+  let s = '';
+  const slots = psSlots(p);
+  ROLES.forEach(r => {
+    const [x, y] = frame(p.eyeA, ...slots[r]);
+    const me = r === state.me;
+    if (p.stacks.includes(r)) s += `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="31" fill="rgba(255,209,102,.16)" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 4"/>
+      <text x="${x}" y="${y + 40 * FD()}" dominant-baseline="central" text-anchor="middle" font-size="12" font-weight="900" fill="#ffeab8" stroke="#000" stroke-width="3" paint-order="stroke">頭割り</text></g>`;
+    s += `<g pointer-events="none">${me ? `<circle cx="${x}" cy="${y}" r="22" fill="rgba(52,87,213,.85)" stroke="#56d7ff" stroke-width="3" filter="url(#glow)"/>` : `<circle cx="${x}" cy="${y}" r="20" fill="rgba(7,10,20,.75)" stroke="rgba(185,197,255,.4)" stroke-width="1.5"/>`}
+      ${psShapeAt(p.marks[r], x, y - 6 * FD(), .75)}
+      <text x="${x}" y="${y + 9 * FD()}" dominant-baseline="central" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">${r}</text></g>`;
+  });
+  // 同じマークのペアを線で
+  MARKS.forEach(mk => {
+    const [a, b] = ROLES.filter(r => p.marks[r] === mk);
+    const [ax, ay] = frame(p.eyeA, ...slots[a]); const [bx, by] = frame(p.eyeA, ...slots[b]);
+    s += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${MARK_COLOR[mk]}" stroke-opacity=".35" stroke-width="2" stroke-dasharray="5 6" pointer-events="none"/>`;
+  });
+  return s;
+}
+
+/* ============================================================
+ * 状態
+ * ============================================================ */
+const STEP_NAMES = ['プレステ散開', 'ノックバック'];
+const state = {
+  me: 'MT', flipC: true, fieldGlitch: true, showSec: 2, psLimit: 2, kbLimit: 2, eyeRandom: false, kbRandom: false, continuous: true,
+  history: [], histIdx: -1, prob: null,
+  step: 0, startStep: 0, phase: 'idle', results: [], log: [],
+  click: null, startedAt: 0, raf: 0, autoTimer: 0, paused: false, pausedAt: 0,
+  correct: 0, total: 0, streak: 0
+};
+const randDir = () => -90 + 45 * Math.floor(Math.random() * 8);
+const topDir = () => state.flipC ? 90 : -90;   // 画面の上（Cを上にしているときはC）
+function genProblem() {
+  const marks = shuffle(['circle', 'circle', 'cross', 'cross', 'tri', 'tri', 'square', 'square']);
+  const m = {}; ROLES.forEach((r, i) => m[r] = marks[i]);
+  return {
+    marks: m,
+    glitch: pick(['mid', 'remote']),
+    eyeFixed: !state.eyeRandom,
+    kbFixed: !state.kbRandom,
+    eyeA: state.eyeRandom ? randDir() : topDir(),
+    newN: state.kbRandom ? randDir() : topDir(),
+    stacks: shuffle(ROLES.slice()).slice(0, 2)
+  };
+}
+
+/* ============================================================
+ * 描画
+ * ============================================================ */
+function renderParty() {
+  const p = state.prob;
+  const showGlitch = p && state.phase === 'show' || (p && ['asking', 'answered', 'finished'].includes(state.phase));
+  const showStacks = p && ['asking', 'answered', 'finished'].includes(state.phase);
+  const gl = showGlitch ? `<span class="glitchChip ${p.glitch}" title="${p.glitch === 'mid' ? 'ミドル' : 'ファー'}">${glitchIconSvg(p.glitch)}</span>` : '';
+  const el = document.getElementById('partyList');
+  el.innerHTML = '<div class="partyHead">パーティ</div>' + ROLES.map(r => {
+    const isStack = showStacks && p.stacks.includes(r);
+    return `<div class="partyRow${r === state.me ? ' meSelected' : ''}" data-role="${r}" title="クリックで自分に設定">
+      <div class="partyRole"><span class="roleName ${roleClass(r)}">${r}</span><span class="partyTag ${isStack ? 'stack show' : ''}">${isStack ? '頭割り' : '-'}</span></div>
+      <div class="debuffs">${gl}</div>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('.partyRow').forEach(row => row.addEventListener('click', () => setMe(row.dataset.role)));
+}
+function renderScore() {
+  const acc = state.total ? Math.round(state.correct / state.total * 100) + '%' : '-';
+  document.getElementById('scoreMini').innerHTML = `正解 <b>${state.correct}</b> / ${state.total}<br>正答率 ${acc}<br>連続 ${state.streak}`;
+}
+function renderPips() {
+  document.getElementById('pips').innerHTML = STEP_NAMES.map((n, i) => {
+    const r = state.results[i];
+    const cls = r === true ? 'ok' : r === false ? 'ng' : (state.prob && i === state.step && ['asking', 'answered'].includes(state.phase) ? 'now' : '');
+    return `<button type="button" class="pip ${cls}" data-step="${i}" title="${n}から始める">${['散開', 'KB'][i]}</button>`;
+  }).join('');
+  document.querySelectorAll('#pips .pip').forEach(b => b.addEventListener('click', () => jumpTo(+b.dataset.step)));
+}
+/* 最初の立ち位置。withMarks のときだけ頭上にプレステ */
+function playersSvg(p, withMarks) {
+  const pos = prePositions();
+  const col = { tank: '#3b63d6', healer: '#2f9e5a', dps: '#c84646' };
+  return ROLES.map(r => {
+    const [x, y] = [C + pos[r][0] * Y, C - pos[r][1] * Y];
+    const me = r === state.me;
+    const my = y + (state.flipC ? 36 : -36);   // 回転しても頭上に見えるように
+    return `<g pointer-events="none">
+      <circle cx="${x}" cy="${y}" r="18" fill="${col[roleClass(r)]}" stroke="${me ? '#56d7ff' : 'rgba(255,255,255,.7)'}" stroke-width="${me ? 4 : 2}" ${me ? 'filter="url(#glow)"' : ''}/>
+      <text x="${x}" y="${y + 5.5}" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">${r}</text>
+      ${withMarks ? `<circle cx="${x}" cy="${my}" r="16" fill="rgba(7,10,20,.85)" stroke="${MARK_COLOR[p.marks[r]]}" stroke-opacity=".6" stroke-width="1.5"/>${psShapeAt(p.marks[r], x, my, 1.25)}` : ''}</g>`;
+  }).join('');
+}
+const KB_MALES = [-45, 0, 45, 135, -135];
+function drawArena() {
+  const svg = document.getElementById('arena');
+  const p = state.prob;
+  const active = p && ['asking', 'answered', 'finished'].includes(state.phase);
+  const revealed = state.phase === 'answered' || state.phase === 'finished';
+  const step = state.step;
+  let s = `<defs><radialGradient id="floor" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1a2240"/><stop offset="100%" stop-color="#0f1530"/></radialGradient>
+    <clipPath id="arenaClip"><circle cx="${C}" cy="${C}" r="${R_ARENA * Y}"/></clipPath>
+    <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  for (let i = 1; i < 12; i++) { const v = i * 50; s += `<line x1="${v}" y1="0" x2="${v}" y2="600" stroke="rgba(255,255,255,.035)"/><line x1="0" y1="${v}" x2="600" y2="${v}" stroke="rgba(255,255,255,.035)"/>`; }
+  s += `<circle cx="${C}" cy="${C}" r="${R_ARENA * Y}" fill="url(#floor)" stroke="rgba(185,197,255,.55)" stroke-width="2"/>`;
+  WAYMARKS.forEach(([t, deg, col]) => {
+    const [x, y] = polar(deg, 15.5);
+    s += /\d/.test(t)
+      ? `<g pointer-events="none" opacity=".8"><rect x="${x - 13}" y="${y - 13}" width="26" height="26" rx="5" fill="none" stroke="${col}" stroke-width="2"/><text x="${x}" y="${y + 7}" text-anchor="middle" font-size="18" font-weight="900" fill="${col}">${t}</text></g>`
+      : `<text x="${x}" y="${y + 11}" text-anchor="middle" font-size="30" font-weight="900" fill="${col}" pointer-events="none">${t}</text>`;
+  });
+
+  if (p && (state.phase === 'countdown' || state.phase === 'show')) {
+    s += cloneSvg('M', '', C - 2.6 * Y, C, {}) + cloneSvg('F', '', C + 2.6 * Y, C, {});
+    s += playersSvg(p, state.phase === 'show');
+    // ミドル／ファーの記号をフィールドのど真ん中にも大きく出す（男女に重ねる）
+    if (state.phase === 'show' && state.fieldGlitch) {
+      const w = 60, h = 69, cy = C;   // 男女の上に重ねて、ど真ん中
+      s += `<g class="upright" pointer-events="none"><rect x="${C - w / 2 - 6}" y="${cy - h / 2 - 6}" width="${w + 12}" height="${h + 12}" rx="12" fill="rgba(7,10,20,.7)" stroke="${p.glitch === 'mid' ? '#ff9b54' : '#a78bfa'}" stroke-width="2"/>`
+        + glitchIconSvg(p.glitch).replace('<svg viewBox', `<svg x="${C - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" viewBox`) + '</g>';
+    }
+  }
+  if (active && step === 0) {
+    s += eyeSvg(p.eyeA);
+    if (revealed) s += eyeLineSvg(p) + psOverlay(p);
+    else s += `<circle cx="${C}" cy="${C}" r="26" fill="#0b0f1e" stroke="#cfd8ff" stroke-width="2" pointer-events="none"/><text x="${C}" y="${C + 8}" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" pointer-events="none">Ω</text>`;
+  }
+  if (active && step === 1) {
+    s += `<g opacity=".45">${eyeSvg(p.eyeA)}</g>`;
+    if (revealed) KB_MALES.forEach(d => {
+      const [x, y] = polar(p.newN + d, 12);
+      s += `<circle cx="${x}" cy="${y}" r="${9 * Y}" fill="rgba(255,105,105,.22)" stroke="rgba(255,140,140,.75)" stroke-width="2" clip-path="url(#arenaClip)" pointer-events="none"/>`;
+    });
+    // 回答中は、散開の8人の位置と頭割りを薄く重ねる（実戦でも散開位置に立っているため）
+    if (!revealed) s += `<g opacity=".55">${psOverlay(p)}</g>`;
+    KB_MALES.forEach(d => { const [x, y] = polar(p.newN + d, 12); s += cloneSvg('M', '', x, y, {}); });
+    s += cloneSvg('F', '', C, C, {});
+    if (revealed) {
+      const fg = finalGroups(p).groups;
+      ['L', 'R'].forEach(g => {
+        const d = kbTarget(p, g);
+        const [x, y] = frame(p.newN, ...KB_DIR[d]);
+        const members = ROLES.filter(r => fg[r] === g);
+        const mine = fg[state.me] === g;
+        s += `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="44" fill="rgba(255,209,102,${mine ? .22 : .1})" stroke="#ffd166" stroke-width="${mine ? 3.5 : 2}" stroke-dasharray="6 5" ${mine ? 'filter="url(#glow)"' : ''}/>
+          <text x="${x}" y="${y - 10 * FD()}" dominant-baseline="central" text-anchor="middle" font-size="12" font-weight="900" fill="#ffeab8">${g === 'L' ? '左' : '右'}・${KB_LABEL[d]}</text>
+          <text x="${x}" y="${y + 6 * FD()}" dominant-baseline="central" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">${members.join(' ')}</text></g>`;
+      });
+    }
+  }
+  // 時間切れのときは正解の位置に緑の丸
+  if (revealed && !state.click && state.log[step] && state.log[step].timeout) {
+    const [cx, cy] = correctPoint(step);
+    s += `<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="#5be37d" stroke-width="5" pointer-events="none"/>`;
+  }
+  if (revealed && state.click) {
+    const [cx, cy] = state.click;
+    s += state.results[step]
+      ? `<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="#5be37d" stroke-width="5" pointer-events="none"/>`
+      : `<g pointer-events="none" stroke="#ff6969" stroke-width="6" stroke-linecap="round"><line x1="${cx - 12}" y1="${cy - 12}" x2="${cx + 12}" y2="${cy + 12}"/><line x1="${cx + 12}" y1="${cy - 12}" x2="${cx - 12}" y2="${cy + 12}"/></g>`;
+  }
+  svg.innerHTML = s;
+  svg.classList.toggle('flipC', !!state.flipC);
+  svg.classList.toggle('clickable', state.phase === 'asking' && !state.paused);
+}
+
+/* ============================================================
+ * 判定・解説
+ * ============================================================ */
+function judge(px, py) {
+  const p = state.prob;
+  const inArena = Math.hypot(px - C, py - C) <= R_ARENA * Y;
+  if (state.step === 0) {
+    const slots = psSlots(p);
+    const pt = unframe(p.eyeA, px, py);
+    let best = null, bd = 1e9;
+    ROLES.forEach(r => { const d = dist(pt, slots[r]); if (d < bd) { bd = d; best = r; } });
+    const mine = slots[state.me];
+    return { ok: inArena && dist(pt, mine) < 6 && (best === state.me || dist(slots[best], mine) < .01) };
+  }
+  const target = kbTarget(p, finalGroups(p).groups[state.me]);
+  const pt = unframe(p.newN, px, py);
+  let best = null, bd = 1e9;
+  Object.entries(KB_DIR).forEach(([k, v]) => { const d = dist(pt, v); if (d < bd) { bd = d; best = k; } });
+  return { ok: inArena && best === target && bd < 9 };
+}
+function correctPoint(step) {
+  const p = state.prob;
+  if (step === 0) return frame(p.eyeA, ...psSlots(p)[state.me]);
+  return frame(p.newN, ...KB_DIR[kbTarget(p, finalGroups(p).groups[state.me])]);
+}
+function explain(step) {
+  const p = state.prob;
+  const me = state.me;
+  if (step === 0) {
+    const { g, swaps } = groupInfo(p);
+    const st = strat();
+    const mk = p.marks[me];
+    const partner = ROLES.find(r => r !== me && p.marks[r] === mk);
+    let h = `あなたは<b>${MARK_LABEL[mk]}</b>・<b>${p.glitch === 'mid' ? 'ミドル' : 'ファー'}</b>。`;
+    if (st.type === 'line') {
+      const meLeft = st.order.indexOf(me) < st.order.indexOf(partner);
+      h += `相方${partner}より並び順が${meLeft ? '左' : '右'}なので、目から見て<b>${g[me] === 'L' ? '左' : '右'}グループ</b>。`;
+    } else {
+      const sw = swaps.find(x => x.includes(me));
+      h += `最初は${st.L.includes(me) ? '左組' : '右組'}。`;
+      h += swaps.length ? `入れ替え：${swaps.map(([a, b]) => `${a}${MARK_LABEL[p.marks[a]]}⇔${b}${MARK_LABEL[p.marks[b]]}`).join('、')}。` : '同じ組に同じマークがないので入れ替えなし。';
+      h += sw ? `<br><span class="em">あなたは入れ替わる側 → ${g[me] === 'L' ? '左' : '右'}グループ。</span>` : `<br>あなたはそのまま → 目から見て<b>${g[me] === 'L' ? '左' : '右'}グループ</b>。`;
+    }
+    if (p.glitch === 'remote' && g[me] === 'R') h += `<br><span class="em">ファーの右グループは上下逆なので、${MARK_LABEL[mk]}は上から${4 - MARKS.indexOf(mk)}番目へ。</span>`;
+    return h;
+  }
+  const { groups: fg, swap } = finalGroups(p);
+  const g0 = groups(p);
+  const [a, b] = p.stacks;
+  let h = `頭割りは <b>${a}</b>（${g0[a] === 'L' ? '左' : '右'}${MARK_LABEL[p.marks[a]]}）と <b>${b}</b>（${g0[b] === 'L' ? '左' : '右'}${MARK_LABEL[p.marks[b]]}）。`;
+  h += swap ? `<br>東西の同じ側なので、目から遠い<b>${swap.far}</b>と、同じマークの<b>${swap.partner}</b>が東西を入れ替わる。` : '<br>東西に分かれているので交代なし。';
+  if (swap && (swap.far === me || swap.partner === me)) h += `<br><span class="em">あなたは交代する側！</span>`;
+  const t = kbTarget(p, fg[me]);
+  h += `<br>あなたは${fg[me] === 'L' ? '左' : '右'}グループ → 男が3体並んでいる側を北として<b>${KB_LABEL[t]}</b>へ${fg[me] === 'R' ? `（${p.glitch === 'mid' ? 'ミドルなので南' : 'ファーなので東'}）` : ''}。`;
+  return h;
+}
+
+/* ============================================================
+ * 進行：カウント → 表示 → 散開 → KB
+ * ============================================================ */
+function setMe(role) {
+  state.me = role;
+  document.getElementById('roleSelect').value = role;
+  if (['asking', 'countdown', 'show'].includes(state.phase)) resetToIdle();
+  renderAll();
+}
+const IDLE_TEXT = 'スタートを押すと、プレステとミドル／ファーが表示時間のあいだだけ出ます。そのあと、目を見てプレステ散開 → ノックバックの位置をクリックしてください。';
+function resetToIdle() {
+  hideFlash();
+  cancelAnimationFrame(state.raf);
+  clearTimeout(state.autoTimer);
+  Object.assign(state, { paused: false, phase: 'idle', prob: null, step: 0, results: [], log: [], click: null });
+  document.getElementById('overlay').classList.remove('hidden');
+  document.getElementById('startBtn').classList.remove('hidden');
+  document.getElementById('finishBtns').classList.add('hidden');
+  document.getElementById('countdown').classList.add('hidden');
+  document.getElementById('timerFill').style.transform = 'scaleX(1)';
+  document.getElementById('feedback').textContent = IDLE_TEXT;
+  document.getElementById('question').textContent = '';
+}
+function renderAll() { renderParty(); renderPips(); drawArena(); renderScore(); renderMeta(); updateNav(); }
+function renderMeta() {
+  const ph = state.phase;
+  const t = ph === 'idle' ? '未開始' : ph === 'countdown' ? '準備中' : ph === 'show' ? 'プレステ・グリッチ確認' : ph === 'finished' ? '完了' : STEP_NAMES[state.step];
+  document.getElementById('metaText').textContent = t;
+  document.getElementById('setLabel').textContent = ph === 'show' ? '覚える！' : (ph === 'asking' || ph === 'answered') ? STEP_NAMES[state.step] : '';
+}
+function start(mode = 'new', keepHtml = '', startStep = 0) {
+  hideFlash();
+  clearTimeout(state.autoTimer);
+  cancelAnimationFrame(state.raf);
+  state.paused = false;
+  if (mode === 'new' || state.histIdx < 0) {
+    state.history.push(genProblem());
+    state.histIdx = state.history.length - 1;
+  } else if (mode === 'prev') {
+    state.histIdx = Math.max(0, state.histIdx - 1);
+  }
+  state.prob = state.history[state.histIdx];
+  state.results = []; state.log = []; state.step = 0; state.startStep = startStep; state.click = null;
+  document.getElementById('startBtn').classList.add('hidden');
+  document.getElementById('finishBtns').classList.add('hidden');
+  document.getElementById('overlay').classList.remove('hidden');
+  document.getElementById('question').textContent = '';
+  document.getElementById('feedback').innerHTML = keepHtml + 'まもなくプレステとミドル／ファーが出ます。';
+  state.phase = 'countdown';
+  renderAll();
+  countdown(3, showMarks);
+}
+function countdown(n, done) {
+  const el = document.getElementById('countdown');
+  state.cdN = n; state.cdDone = done;
+  el.classList.remove('hidden');
+  el.textContent = n;
+  if (n === 0) { el.classList.add('hidden'); done(); return; }
+  if (state.paused) return;
+  state.autoTimer = setTimeout(() => countdown(n - 1, done), 500);
+}
+/* プレステとミドル／ファーを「表示時間」だけ出す */
+function showMarks() {
+  document.getElementById('countdown').classList.add('hidden');
+  document.getElementById('overlay').classList.add('hidden');
+  state.phase = 'show';
+  state.startedAt = performance.now();
+  document.getElementById('question').textContent = '自分のプレステ・相方・ミドル／ファーを覚える';
+  renderAll();
+  startTimer();
+}
+const QUESTIONS = [
+  '目が出現。目を北にして、あなたのプレステ散開の位置は？',
+  'ノックバック。男が3体並んだ側を北として、あなたが飛ぶ先は？'
+];
+function curLimit() {
+  if (state.phase === 'show') return state.showSec;
+  return state.step === 0 ? state.psLimit : state.kbLimit;
+}
+function ask() {
+  hideFlash();
+  state.phase = 'asking';
+  state.click = null;
+  state.startedAt = performance.now();
+  document.getElementById('overlay').classList.add('hidden');
+  document.getElementById('question').textContent = QUESTIONS[state.step];
+  renderAll();
+  startTimer();
+}
+function startTimer() {
+  cancelAnimationFrame(state.raf);
+  const fill = document.getElementById('timerFill');
+  const limit = curLimit();
+  if (!limit) { fill.style.transform = 'scaleX(1)'; return; }
+  const ph = state.phase;
+  const tick = () => {
+    if (state.paused || state.phase !== ph) return;
+    const left = 1 - (performance.now() - state.startedAt) / (limit * 1000);
+    fill.style.transform = `scaleX(${Math.max(0, left)})`;
+    if (left <= 0) {
+      if (ph === 'show') goStep(state.startStep);
+      else if (ph === 'asking') answer_(null);
+      return;
+    }
+    state.raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+function answer_(xy) {
+  if (state.phase !== 'asking' || state.paused) return;
+  const res = xy ? judge(...xy) : { ok: false };
+  const ms = Math.round(performance.now() - state.startedAt);
+  state.click = xy;
+  state.phase = 'answered';
+  state.total += 1;
+  if (res.ok) { state.correct += 1; state.streak += 1; } else state.streak = 0;
+  state.results[state.step] = res.ok;
+  state.log[state.step] = { ok: res.ok, timeout: !xy, ms };
+  flash(res.ok, !xy);
+  const head = !xy ? '<span class="ng">時間切れ</span>' : `<span class="${res.ok ? 'ok' : 'ng'}">${res.ok ? '正解' : 'ちがう'}</span>（${(ms / 1000).toFixed(2)}秒）`;
+  document.getElementById('feedback').innerHTML = `${head}<br>${explain(state.step)}`;
+  renderAll();
+  scheduleAuto();
+}
+/* 答えを見る時間：散開は1.2秒、KBは1.6秒（制限時間の残りがそれより長ければ残りの分） */
+function scheduleAuto() {
+  clearTimeout(state.autoTimer);
+  if (state.phase !== 'answered') return;
+  const minDelay = state.step === 0 ? 1200 : 1600;
+  const limit = curLimit();
+  const delay = limit ? Math.max(state.startedAt + limit * 1000 - performance.now(), minDelay) : minDelay + 300;
+  state.autoTimer = setTimeout(next, delay);
+}
+function finishProblem() {
+  clearTimeout(state.autoTimer);
+  cancelAnimationFrame(state.raf);
+  hideFlash();
+  state.phase = 'finished';
+  document.getElementById('question').textContent = '';
+  const done = STEP_NAMES.map((n, i) => i).filter(i => state.log[i]);
+  const c = done.filter(i => state.log[i].ok).length;
+  const logHtml = done.map(i => { const l = state.log[i]; return `${STEP_NAMES[i]}：<span class="${l.ok ? 'ok' : 'ng'}">${l.ok ? '〇' : (l.timeout ? '時間切れ' : '×')}</span>${l.timeout ? '' : `（${(l.ms / 1000).toFixed(2)}秒）`}`; }).join('　');
+  const summary = `<span class="result">${c} / ${done.length}</span>　${c === done.length ? '完璧！' : '×の段階を確認しよう。'}<br>${logHtml}`;
+  if (state.continuous) { start('new', summary + '<hr style="border:0;border-top:1px solid var(--line);margin:6px 0">'); return; }
+  document.getElementById('feedback').innerHTML = summary;
+  document.getElementById('overlay').classList.remove('hidden');
+  document.getElementById('startBtn').classList.add('hidden');
+  document.getElementById('finishBtns').classList.remove('hidden');
+  renderAll();
+}
+function setPaused(v) {
+  if (v === state.paused) return;
+  if (v) {
+    if (!['asking', 'answered', 'countdown', 'show'].includes(state.phase)) return;
+    state.paused = true; state.pausedAt = performance.now();
+    cancelAnimationFrame(state.raf); clearTimeout(state.autoTimer);
+  } else {
+    state.paused = false;
+    state.startedAt += performance.now() - state.pausedAt;
+    if (['asking', 'answered', 'show'].includes(state.phase)) startTimer();
+    if (state.phase === 'answered') scheduleAuto();
+    if (state.phase === 'countdown') countdown(state.cdN, state.cdDone);
+  }
+  updateNav(); drawArena();
+}
+function updateNav() {
+  const active = ['asking', 'answered', 'countdown', 'show'].includes(state.phase);
+  if (!active && state.paused) state.paused = false;
+  const pb = document.getElementById('pauseBtn');
+  pb.disabled = !active;
+  pb.textContent = state.paused ? '再開' : '一時停止';
+  pb.classList.toggle('paused', state.paused);
+  document.getElementById('pausedBadge').classList.toggle('hidden', !state.paused);
+  document.getElementById('restartBtn').disabled = state.histIdx < 0;
+  document.getElementById('prevBtn').disabled = state.histIdx <= 0;
+  document.getElementById('nextBtn').disabled = !['answered', 'countdown', 'show'].includes(state.phase) || state.paused;
+}
+function goStep(i) {
+  state.step = i;
+  state.results = state.results.slice(0, i);
+  state.log = state.log.slice(0, i);
+  ask();
+}
+/* 「散開」「KB」：問題がなければ表示から、あれば今の問題のその段階から */
+function jumpTo(i) {
+  if (!state.prob) { start('new', '', i); return; }
+  hideFlash();
+  clearTimeout(state.autoTimer);
+  cancelAnimationFrame(state.raf);
+  state.paused = false;
+  document.getElementById('countdown').classList.add('hidden');
+  document.getElementById('finishBtns').classList.add('hidden');
+  document.getElementById('startBtn').classList.add('hidden');
+  goStep(i);
+}
+function next() {
+  if (state.paused) return;
+  clearTimeout(state.autoTimer);
+  if (state.phase === 'countdown') { showMarks(); return; }
+  if (state.phase === 'show') { goStep(state.startStep); return; }
+  if (state.phase !== 'answered') return;
+  if (state.step === 1) { finishProblem(); return; }
+  state.step += 1;
+  ask();
+}
+function flash(ok, timeout) {
+  const el = document.getElementById('flash');
+  el.className = 'flash show ' + (ok ? 'ok' : 'ng');
+  el.firstElementChild.textContent = ok ? '〇 正解' : (timeout ? '× 時間切れ' : '× 不正解');
+}
+function hideFlash() { document.getElementById('flash').className = 'flash'; }
+
+/* ============================================================
+ * イベント
+ * ============================================================ */
+const arenaSvg = document.getElementById('arena');
+arenaSvg.addEventListener('click', e => {
+  if (state.phase !== 'asking' || state.paused) return;
+  const pt = arenaSvg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const sp = pt.matrixTransform(arenaSvg.getScreenCTM().inverse());
+  answer_([sp.x, sp.y]);
+});
+const roleSelect = document.getElementById('roleSelect');
+roleSelect.innerHTML = ROLES.map(r => `<option value="${r}">${r}</option>`).join('');
+roleSelect.addEventListener('change', () => setMe(roleSelect.value));
+document.getElementById('showSelect').addEventListener('change', e => { state.showSec = +e.target.value; });
+document.getElementById('psLimitSelect').addEventListener('change', e => { state.psLimit = +e.target.value; });
+document.getElementById('kbLimitSelect').addEventListener('change', e => { state.kbLimit = +e.target.value; });
+document.getElementById('eyeSelect').addEventListener('change', e => { state.eyeRandom = e.target.value === 'random'; });
+document.getElementById('kbNorthSelect').addEventListener('change', e => { state.kbRandom = e.target.value === 'random'; });
+document.getElementById('flipC').addEventListener('change', e => {
+  state.flipC = e.target.checked;
+  // 「上に固定」の問題は、目とKBの北を画面の上に合わせ直す
+  state.history.forEach(p => { if (p.eyeFixed) p.eyeA = topDir(); if (p.kbFixed) p.newN = topDir(); });
+  drawArena();
+});
+document.getElementById('fieldGlitch').addEventListener('change', e => { state.fieldGlitch = e.target.checked; drawArena(); });
+document.getElementById('continuous').addEventListener('change', e => { state.continuous = e.target.checked; });
+
+let pickedChip = null;
+function renderOrderUI() {
+  document.getElementById('customBox').classList.toggle('hidden', strategy !== 'custom');
+  document.getElementById('customType').value = custom.type;
+  const st = strat();
+  document.getElementById('prioText').innerHTML = st.type === 'cols'
+    ? `${st.name}　<span class="hi">左組</span>（上→下）${st.L.join(' ')}　／　<span class="lo">右組</span>（上→下）${st.R.join(' ')}`
+    : `${st.name}　Cを北として <span class="hi">左</span> ← ${st.order.join(' ')} → <span class="lo">右</span>`;
+  const chip = i => `<button type="button" class="prioChip ${roleClass(custom.order[i])}${pickedChip === i ? ' picked' : ''}" data-i="${i}">${custom.order[i]}</button>`;
+  const row = document.getElementById('customChipsRow');
+  row.innerHTML = custom.type === 'cols'
+    ? `<span class="hi">左組</span><span class="prioChips">${[0, 1, 2, 3].map(chip).join('')}</span><span class="chipDivider">｜</span><span class="lo">右組</span><span class="prioChips">${[4, 5, 6, 7].map(chip).join('')}</span><span class="lbl">（各組 上→下）</span>`
+    : `<span class="lbl">Cを北として</span><span class="hi">左</span> ← <span class="prioChips">${[0, 1, 2, 3, 4, 5, 6, 7].map(chip).join('')}</span> → <span class="lo">右</span>`;
+  row.querySelectorAll('.prioChip').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.i;
+    if (pickedChip === null) pickedChip = i;
+    else if (pickedChip === i) pickedChip = null;
+    else { [custom.order[pickedChip], custom.order[i]] = [custom.order[i], custom.order[pickedChip]]; pickedChip = null; saveCustom(); }
+    document.getElementById('customHint').textContent = pickedChip === null ? '2つタップすると入れ替わります' : `${custom.order[pickedChip]} と入れ替える相手をタップ`;
+    renderOrderUI();
+  }));
+}
+function saveCustom() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(custom)); } catch (e) {}
+  if (['asking', 'countdown', 'show'].includes(state.phase)) resetToIdle();
+  renderAll();
+}
+document.getElementById('customType').addEventListener('change', e => { custom.type = e.target.value; pickedChip = null; saveCustom(); renderOrderUI(); });
+document.getElementById('customBase').addEventListener('change', e => {
+  const b = STRATS[e.target.value]; if (!b) return;
+  custom = { type: b.type, order: toFlat(b) }; pickedChip = null; e.target.value = ''; saveCustom(); renderOrderUI();
+});
+document.getElementById('strategySelect').addEventListener('change', e => {
+  strategy = e.target.value; pickedChip = null;
+  if (['asking', 'countdown', 'show'].includes(state.phase)) resetToIdle();
+  renderOrderUI(); renderAll();
+});
+document.getElementById('startBtn').addEventListener('click', () => start('new'));
+document.getElementById('retryBtn').addEventListener('click', () => start('same'));
+document.getElementById('nextProblemBtn').addEventListener('click', () => start('new'));
+document.getElementById('nextBtn').addEventListener('click', next);
+document.getElementById('pauseBtn').addEventListener('click', () => setPaused(!state.paused));
+document.getElementById('restartBtn').addEventListener('click', () => start('same'));
+document.getElementById('prevBtn').addEventListener('click', () => start('prev'));
+document.getElementById('newBtn').addEventListener('click', () => start('new'));
+document.addEventListener('keydown', e => {
+  if (e.target.closest('select,input,textarea')) return;
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    if (['answered', 'countdown', 'show'].includes(state.phase)) next();
+    else if (state.phase === 'idle' || state.phase === 'finished') start('new');
+  }
+});
+function updateStickyTop() {
+  const h = document.querySelector('header').getBoundingClientRect().height;
+  document.documentElement.style.setProperty('--stickyTop', Math.round(h + 10) + 'px');
+}
+window.addEventListener('resize', updateStickyTop);
+updateStickyTop();
+
+renderOrderUI();
+resetToIdle();
+renderAll();
+</script>
+  <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "69e65a6b5ec64e5bb4b6a6c1c07c4667"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
